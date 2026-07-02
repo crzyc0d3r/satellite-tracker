@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Satellite Tracker</title>
+<style>
+  body { margin: 0; background: #05070f; color: #cfd8ff; font-family: system-ui, sans-serif; overflow: hidden; }
+  #hud { position: fixed; top: 12px; left: 14px; background: rgba(10,14,30,.75);
+         padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+  #hud h1 { margin: 0 0 4px; font-size: 15px; }
+  #err { color: #ff8b8b; max-width: 340px; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>Satellite Tracker</h1>
+  <div id="stats">loading…</div>
+  <div id="err"></div>
+  <div style="opacity:.6">drag to rotate · auto-refreshes</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const EARTH_R = 1.0;                 // scene units
+const KM = 1 / 6371.0;               // km -> scene units
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 100);
+camera.position.set(0, 0.8, 3.2);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const world = new THREE.Group();
+scene.add(world);
+
+// Earth: shaded sphere + subtle wireframe graticule
+const earth = new THREE.Mesh(
+  new THREE.SphereGeometry(EARTH_R, 48, 48),
+  new THREE.MeshPhongMaterial({ color: 0x1b3a6b, emissive: 0x0a1226, shininess: 8 })
+);
+world.add(earth);
+world.add(new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.SphereGeometry(EARTH_R * 1.001, 18, 18)),
+  new THREE.LineBasicMaterial({ color: 0x2c4a7f, transparent: true, opacity: 0.35 })
+));
+scene.add(new THREE.AmbientLight(0x404060));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(5, 2, 4);
+scene.add(sun);
+
+// Satellite point cloud (rebuilt on every snapshot)
+let points = null;
+function latLonAltToVec(lat, lon, altKm) {
+  const r = EARTH_R + altKm * KM;
+  const phi = (90 - lat) * Math.PI / 180;
+  const theta = (lon + 180) * Math.PI / 180;
+  return [
+    -r * Math.sin(phi) * Math.cos(theta),
+     r * Math.cos(phi),
+     r * Math.sin(phi) * Math.sin(theta),
+  ];
+}
+
+function updatePoints(sats) {
+  const positions = new Float32Array(sats.length * 3);
+  const colors = new Float32Array(sats.length * 3);
+  sats.forEach((s, i) => {
+    const [x, y, z] = latLonAltToVec(s.lat, s.lon, s.alt_km);
+    positions.set([x, y, z], i * 3);
+    // color by altitude: low = warm, high = cool
+    const t = Math.min(1, s.alt_km / 2000);
+    colors.set([1 - 0.6 * t, 0.55 + 0.2 * t, 0.35 + 0.6 * t], i * 3);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const mat = new THREE.PointsMaterial({ size: 0.013, vertexColors: true });
+  if (points) { world.remove(points); points.geometry.dispose(); points.material.dispose(); }
+  points = new THREE.Points(geo, mat);
+  world.add(points);
+}
+
+async function refresh() {
+  try {
+    const resp = await fetch("/api/positions");
+    if (!resp.ok) throw new Error((await resp.json()).detail || resp.statusText);
+    const data = await resp.json();
+    updatePoints(data.satellites);
+    const when = new Date(data.ts * 1000).toLocaleTimeString();
+    document.getElementById("stats").textContent =
+      `${data.count} satellites · snapshot ${when}`;
+    document.getElementById("err").textContent = "";
+  } catch (e) {
+    document.getElementById("err").textContent = "" + e.message;
+  }
+}
+refresh();
+setInterval(refresh, 10000);
+
+// Drag to rotate + gentle auto-spin
+let dragging = false, px = 0, py = 0, autoSpin = true;
+addEventListener("mousedown", e => { dragging = true; autoSpin = false; px = e.clientX; py = e.clientY; });
+addEventListener("mouseup", () => { dragging = false; });
+addEventListener("mousemove", e => {
+  if (!dragging) return;
+  world.rotation.y += (e.clientX - px) * 0.005;
+  world.rotation.x += (e.clientY - py) * 0.005;
+  world.rotation.x = Math.max(-1.2, Math.min(1.2, world.rotation.x));
+  px = e.clientX; py = e.clientY;
+});
+addEventListener("wheel", e => {
+  camera.position.multiplyScalar(e.deltaY > 0 ? 1.08 : 0.92);
+  const d = camera.position.length();
+  if (d < 1.3) camera.position.multiplyScalar(1.3 / d);
+  if (d > 12)  camera.position.multiplyScalar(12 / d);
+});
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+(function animate() {
+  requestAnimationFrame(animate);
+  if (autoSpin) world.rotation.y += 0.0008;
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
