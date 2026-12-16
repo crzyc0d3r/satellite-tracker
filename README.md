@@ -1,4 +1,4 @@
-# satellite-tracker
+# Live satellite tracking on a 3D globe
 
 A real-time satellite tracker: fetch live orbital elements for 10,000+ active satellites,
 propagate their positions with SGP4, store snapshots in a time-series table, and render
@@ -20,7 +20,7 @@ the storage layer here mirrors a production time-series database design:
 An offline **synthetic mode** generates a plausible LEO constellation so the full pipeline
 (compute → store → serve → globe) runs without any network access at all.
 
-## CODE MAP
+## Code map
 
 | File | Responsibility |
 |------|----------------|
@@ -35,16 +35,7 @@ An offline **synthetic mode** generates a plausible LEO constellation so the ful
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    CT[CelesTrak GP API] -->|TLEs| F[fetch_tles.py]
-    F --> TLE[data/active.tle]
-    TLE --> T[track.py<br/>SGP4 propagation]
-    SYN[synthetic mode<br/>Keplerian orbits] --> T
-    T -->|snapshot every N min| DB[(positions table<br/>SQLite / TimescaleDB hypertable)]
-    DB --> S[server.py<br/>FastAPI]
-    S -->|/api/positions JSON| G[frontend/index.html<br/>Three.js globe]
-```
+![Live satellite tracking on a 3D globe · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
