@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="505" height="1027" viewBox="0 0 505 1027" role="img" aria-labelledby="title description">
+  <title id="title">Live satellite tracking on a 3D globe · Architecture and data flow</title>
+  <desc id="description">CelesTrak GP API → fetch_tles.py (TLEs). fetch_tles.py → data/active.tle. data/active.tle → track.py SGP4 propagation. synthetic mode Keplerian orbits → track.py SGP4 propagation. track.py SGP4 propagation → positions table SQLite / TimescaleDB hypertable (snapshot every N min). positions table SQLite / TimescaleDB hypertable → server.py FastAPI. server.py FastAPI → frontend/index.html Three.js globe (/api/positions JSON).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
+  </defs>
+  <rect x="1" y="1" width="503" height="1025" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M112,68.29 C112,88.61 112,114.92 112,137.41" class="edge-bg"/><path d="M112,68.29 C112,88.61 112,114.92 112,137.41" class="edge"/><polygon class="arrow" points="115.6,137.31 112,147.61 108.39,137.31"/></g>
+    <g class="gray"><path d="M112,220.21 C112,231.58 112,244.51 112,256.77" class="edge-bg"/><path d="M112,220.21 C112,231.58 112,244.51 112,256.77" class="edge"/><polygon class="arrow" points="115.6,256.47 112,266.77 108.39,256.47"/></g>
+    <g class="gray"><path d="M158.08,339.38 C175.99,352.36 196.8,367.44 216.05,381.39" class="edge-bg"/><path d="M158.08,339.38 C175.99,352.36 196.8,367.44 216.05,381.39" class="edge"/><polygon class="arrow" points="218.08,378.41 224.3,387.37 213.85,384.25"/></g>
+    <g class="gray"><path d="M325.35,343.29 C319.36,354.1 312.73,366.08 306.4,377.51" class="edge-bg"/><path d="M325.35,343.29 C319.36,354.1 312.73,366.08 306.4,377.51" class="edge"/><polygon class="arrow" points="309.75,378.92 301.6,386.18 303.44,375.42"/></g>
+    <g class="gray"><path d="M279,466.18 C279,491.77 279,526.41 279,556.28" class="edge-bg"/><path d="M279,466.18 C279,491.77 279,526.41 279,556.28" class="edge"/><polygon class="arrow" points="282.6,556.27 279,566.57 275.39,556.27"/></g>
+    <g class="gray"><path d="M279,670.47 C279,681.01 279,692.18 279,702.8" class="edge-bg"/><path d="M279,670.47 C279,681.01 279,692.18 279,702.8" class="edge"/><polygon class="arrow" points="282.6,702.61 279,712.91 275.39,702.61"/></g>
+    <g class="gray"><path d="M279,793.09 C279,819.29 279,854.73 279,883.64" class="edge-bg"/><path d="M279,793.09 C279,819.29 279,854.73 279,883.64" class="edge"/><polygon class="arrow" points="282.6,883.42 279,893.72 275.39,883.42"/></g>
+    <g class="ink"><rect class="node" x="0" y="0" width="224" height="68" rx="14"/><circle class="well" cx="31" cy="34" r="20"/><use xlink:href="#i-send" transform="translate(17.8,20.8) scale(.55)"/><text x="133" y="40" class="main">CelesTrak GP API</text></g>
+    <g class="blue"><rect class="node" x="20" y="152" width="184" height="68" rx="14"/><circle class="well" cx="51" cy="186" r="20"/><use xlink:href="#i-code" transform="translate(37.8,172.8) scale(.55)"/><text x="133" y="192" class="main">fetch_tles.py</text></g>
+    <g class="green"><rect class="node" x="12" y="271" width="200" height="68" rx="14"/><circle class="well" cx="43" cy="305" r="20"/><use xlink:href="#i-grid" transform="translate(29.8,291.8) scale(.55)"/><text x="133" y="311" class="main">data/active.tle</text></g>
+    <g class="blue"><rect class="node" x="161.5" y="390" width="235" height="76" rx="14"/><circle class="well" cx="192.5" cy="428" r="20"/><use xlink:href="#i-code" transform="translate(179.3,414.8) scale(.55)"/><text x="300" y="422.5" class="main">track.py</text><text x="300" y="445.5" class="sub">SGP4 propagation</text></g>
+    <g class="ink"><rect class="node" x="239" y="267" width="214" height="76" rx="14"/><circle class="well" cx="270" cy="305" r="20"/><use xlink:href="#i-grid" transform="translate(256.8,291.8) scale(.55)"/><text x="367" y="299.5" class="main">synthetic mode</text><text x="367" y="322.5" class="sub">Keplerian orbits</text></g>
+    <g class="green"><rect class="node" x="148.5" y="571" width="261" height="99" rx="14"/><circle class="well" cx="179.5" cy="620.5" r="20"/><use xlink:href="#i-db" transform="translate(166.3,607.3) scale(.55)"/><text x="300" y="603.5" class="main">positions table</text><text x="300" y="626.5" class="sub">SQLite / TimescaleDB</text><text x="300" y="649.5" class="sub">hypertable</text></g>
+    <g class="blue"><rect class="node" x="201.5" y="717.01" width="155" height="76" rx="14"/><circle class="well" cx="232.5" cy="755.01" r="20"/><use xlink:href="#i-code" transform="translate(219.3,741.81) scale(.55)"/><text x="300" y="749.51" class="main">server.py</text><text x="300" y="772.51" class="sub">FastAPI</text></g>
+    <g class="ink"><rect class="node" x="153" y="898.01" width="252" height="76" rx="14"/><circle class="well" cx="184" cy="936.01" r="20"/><use xlink:href="#i-code" transform="translate(170.8,922.81) scale(.55)"/><text x="300" y="930.51" class="main">frontend/index.html</text><text x="300" y="953.51" class="sub">Three.js globe</text></g>
+    <g class="gray"><rect class="pill" x="116" y="95" width="56" height="30" rx="10"/><text x="144" y="115.6" class="badge">TLEs</text></g>
+    <g class="gray"><rect class="pill" x="283" y="493" width="156" height="51" rx="10"/><text x="361" y="513.6" class="badge">snapshot every N</text><text x="361" y="534.6" class="badge">min</text></g>
+    <g class="gray"><rect class="pill" x="283" y="820.01" width="130" height="51" rx="10"/><text x="348" y="840.61" class="badge">/api/positions</text><text x="348" y="861.61" class="badge">JSON</text></g>
+  </g>
+</svg>
